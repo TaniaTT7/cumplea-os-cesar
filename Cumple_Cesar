@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>César — Un partido que Dios está escribiendo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bebas-neue@5.0.20/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.20/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.20/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.20/600.css">
+<style>
+  :root{
+    --negro:#05080f;
+    --azul:#0a1628;
+    --azul2:#111f3a;
+    --dorado:#d4af37;
+    --dorado-claro:#f0d77a;
+    --blanco:#f5f3ee;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--negro);color:var(--blanco);font-family:'Inter',sans-serif;overflow-x:hidden}
+  body{scroll-behavior:smooth}
+  .font-display{font-family:'Bebas Neue',sans-serif;letter-spacing:.02em}
+  .font-body{font-family:'Inter',sans-serif}
+  
+  /* Scroll snap container */
+  .scroller{scroll-snap-type:y mandatory;overflow-y:scroll;height:100vh}
+  .scroller > section{scroll-snap-align:start;min-height:100vh;position:relative}
+  
+  /* Particle canvas */
+  #particles{position:fixed;inset:0;z-index:1;pointer-events:none}
+  
+  /* Navigation dots */
+  .nav-dots{position:fixed;right:1.25rem;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:.75rem}
+  .nav-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.2);border:1px solid rgba(212,175,55,.4);cursor:pointer;transition:all .4s}
+  .nav-dot.active{background:var(--dorado);transform:scale(1.4);box-shadow:0 0 12px var(--dorado)}
+  .nav-dot:hover{background:var(--dorado-claro)}
+  .nav-dot.locked{opacity:.3;cursor:not-allowed}
+  .nav-dot.locked:hover{background:rgba(255,255,255,.2)}
+  
+  /* Buttons */
+  .btn-gold{
+    background:linear-gradient(135deg,var(--dorado) 0%,#b8941f 100%);
+    color:#0a1628;font-weight:600;
+    padding:.9rem 2rem;border:none;border-radius:2px;
+    font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.15em;
+    cursor:pointer;position:relative;overflow:hidden;
+    transition:transform .3s,box-shadow .3s;
+    box-shadow:0 4px 20px rgba(212,175,55,.3);
+  }
+  .btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(212,175,55,.5)}
+  .btn-gold::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transition:left .6s}
+  .btn-gold:hover::after{left:100%}
+  .btn-gold:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  
+  /* Fade-in animations */
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity 1s ease,transform 1s ease}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+  .reveal-delay-1{transition-delay:.2s}
+  .reveal-delay-2{transition-delay:.4s}
+  .reveal-delay-3{transition-delay:.6s}
+  .reveal-delay-4{transition-delay:.8s}
+  
+  /* Stadium lights animation */
+  .stadium-lights{position:absolute;inset:0;pointer-events:none}
+  .light-beam{
+    position:absolute;top:0;width:120px;height:100%;
+    background:linear-gradient(180deg,rgba(240,215,122,.35) 0%,rgba(240,215,122,.05) 40%,transparent 70%);
+    filter:blur(20px);opacity:0;
+    animation:lightOn 3s ease-in forwards;
+  }
+  @keyframes lightOn{
+    0%{opacity:0}
+    50%{opacity:.9}
+    100%{opacity:.7}
+  }
+  
+  /* Stat bar */
+  .stat-bar{height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;margin-top:.5rem}
+  .stat-fill{height:100%;background:linear-gradient(90deg,var(--dorado),var(--dorado-claro));width:0;transition:width 2s cubic-bezier(.22,1,.36,1);border-radius:3px;box-shadow:0 0 10px var(--dorado)}
+  
+  /* Timeline */
+  .timeline-line{position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(180deg,transparent,var(--dorado),transparent);transform:translateX(-50%)}
+  .timeline-node{
+    position:relative;width:20px;height:20px;border-radius:50%;
+    background:var(--negro);border:2px solid var(--dorado);
+    cursor:pointer;transition:all .4s;z-index:2;
+    box-shadow:0 0 0 0 rgba(212,175,55,0);
+  }
+  .timeline-node:hover,.timeline-node.active{
+    background:var(--dorado);transform:scale(1.3);
+    box-shadow:0 0 20px var(--dorado);
+  }
+  .timeline-card{
+    background:linear-gradient(135deg,rgba(17,31,58,.9),rgba(10,22,40,.9));
+    border:1px solid rgba(212,175,55,.3);
+    backdrop-filter:blur(10px);
+    padding:1.5rem;border-radius:4px;
+    transition:all .4s;
+  }
+  .timeline-card:hover{border-color:var(--dorado);transform:translateY(-4px)}
+  
+  /* Jersey */
+  .jersey-container{position:relative;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}
+  .jersey-svg{width:100%;max-width:320px;margin:0 auto;display:block}
+  
+  /* Golden line */
+  .golden-line{height:1px;background:linear-gradient(90deg,transparent,var(--dorado),transparent);margin:2rem 0}
+  
+  /* Fade overlay */
+  .fade-overlay{position:fixed;inset:0;background:var(--negro);z-index:100;pointer-events:none;opacity:0;transition:opacity 1.5s}
+  .fade-overlay.active{opacity:1;pointer-events:all}
+  
+  /* Penalty game */
+  #penaltyCanvas{background:linear-gradient(180deg,#0a1628 0%,#111f3a 60%,#1a4a2a 60%,#0f2a18 100%);border-radius:4px;cursor:crosshair;max-width:100%;touch-action:none}
+  
+  /* Scroll indicator */
+  .scroll-indicator{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);animation:bounce 2s infinite;opacity:.7}
+  @keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-10px)}}
+  
+  /* Verse card */
+  .verse-card{
+    background:linear-gradient(135deg,rgba(17,31,58,.6),rgba(5,8,15,.8));
+    border-left:3px solid var(--dorado);
+    padding:2rem;
+  }
+  
+  /* Hidden message */
+  .hidden-msg{
+    opacity:0;transform:scale(.9);transition:all 1s;
+    background:linear-gradient(135deg,var(--dorado),#b8941f);
+    color:#0a1628;padding:2rem;border-radius:4px;
+    font-family:'Bebas Neue',sans-serif;letter-spacing:.1em;
+  }
+  .hidden-msg.show{opacity:1;transform:scale(1)}
+  
+  /* Section backgrounds */
+  .bg-stadium{background-image:url('https://image.qwenlm.ai/public_source/f5f8b3ec-c3bf-4446-8839-8c328de71070/12144eb20-fa96-4d26-8da5-dba7073b13e5.png');background-size:cover;background-position:center}
+  .bg-locker{background-image:url('https://image.qwenlm.ai/public_source/f5f8b3ec-c3bf-4446-8839-8c328de71070/105fcea73-1bbc-4078-bb2b-441d295dae22.png');background-size:cover;background-position:center}
+  
+  /* Locked section */
+  .section-locked{
+    position:relative;
+  }
+  .section-locked::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:rgba(5,8,15,.95);
+    backdrop-filter:blur(10px);
+    z-index:10;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .lock-message{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    z-index:11;
+    text-align:center;
+    padding:2rem;
+  }
+  .lock-icon{
+    width:80px;
+    height:80px;
+    border:3px solid var(--dorado);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:2rem;
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%,100%{transform:scale(1);opacity:1}
+    50%{transform:scale(1.05);opacity:.7}
+  }
+  
+  /* Unlock animation */
+  .unlock-overlay{
+    position:fixed;
+    inset:0;
+    background:var(--negro);
+    z-index:200;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 1s;
+  }
+  .unlock-overlay.active{
+    opacity:1;
+    pointer-events:all;
+  }
+  .unlock-content{
+    text-align:center;
+    transform:scale(.8);
+    opacity:0;
+    transition:all 1.5s cubic-bezier(.22,1,.36,1);
+  }
+  .unlock-overlay.active .unlock-content{
+    transform:scale(1);
+    opacity:1;
+  }
+  
+  @media (max-width:768px){
+    .nav-dots{right:.5rem}
+    .timeline-line{left:20px}
+    .timeline-node{left:20px}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<nav class="nav-dots" id="navDots"></nav>
+
+<div class="scroller" id="scroller">
+
+  <!-- SECCIÓN 1: INTRODUCCIÓN -->
+  <section id="s1" class="bg-stadium relative flex items-center justify-center">
+    <div class="stadium-lights" id="stadiumLights"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black/90"></div>
+    <div class="relative z-10 max-w-4xl mx-auto px-6 text-center">
+      <div class="reveal">
+        <div class="text-[#d4af37] font-display text-sm tracking-[.4em] mb-6">DOCUMENTAL · EDICIÓN ESPECIAL</div>
+        <h1 class="font-display text-5xl md:text-7xl lg:text-8xl text-white mb-8 leading-none">
+          UN PARTIDO<br>
+          <span class="text-[#d4af37]">QUE DIOS</span><br>
+          ESTÁ ESCRIBIENDO
+        </h1>
+        <div class="golden-line max-w-xs mx-auto"></div>
+        <p class="font-body text-lg md:text-xl text-white/80 leading-relaxed max-w-2xl mx-auto mb-4 reveal reveal-delay-1">
+          Algunos jugadores son recordados por los goles que anotan.
+        </p>
+        <p class="font-body text-lg md:text-xl text-white/80 leading-relaxed max-w-2xl mx-auto mb-4 reveal reveal-delay-2">
+          Otros por los trofeos que levantan.
+        </p>
+        <p class="font-body text-lg md:text-xl text-white/90 leading-relaxed max-w-2xl mx-auto mb-12 reveal reveal-delay-3">
+          Pero existen jugadores que <span class="text-[#d4af37] font-semibold">cambian la vida</span> de las personas que los rodean.
+        </p>
+        <button class="btn-gold reveal reveal-delay-4" onclick="scrollToSection('s2')">
+          ENTRAR AL PARTIDO →
+        </button>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2">
+        <path d="M12 5v14M5 12l7 7 7-7"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 2: PERFIL DEL JUGADOR -->
+  <section id="s2" class="relative flex items-center justify-center bg-gradient-to-b from-[#05080f] via-[#0a1628] to-[#05080f]">
+    <div class="absolute inset-0 opacity-20" style="background:radial-gradient(circle at 30% 50%,#d4af37 0%,transparent 50%)"></div>
+    <div class="relative z-10 max-w-5xl mx-auto px-6 py-20 w-full">
+      <div class="text-center mb-12 reveal">
+        <div class="text-[#d4af37] font-display text-sm tracking-[.4em] mb-4">PERFIL DEL JUGADOR</div>
+        <h2 class="font-display text-6xl md:text-8xl text-white mb-2">CÉSAR</h2>
+        <div class="text-white/60 font-body tracking-[.3em] text-sm">NÚMERO 10 · TITULAR INDISCUTIBLE</div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8 mb-12">
+        <div class="reveal reveal-delay-1">
+          <div class="flex justify-between items-baseline mb-1">
+            <span class="font-display text-xl text-white/90">FUERZA</span>
+            <span class="font-display text-3xl text-[#d4af37]" data-count="99">0</span>
+          </div>
+          <div class="stat-bar"><div class="stat-fill" data-width="99"></div></div>
+        </div>
+        <div class="reveal reveal-delay-2">
+          <div class="flex justify-between items-baseline mb-1">
+            <span class="font-display text-xl text-white/90">LEALTAD</span>
+            <span class="font-display text-3xl text-[#d4af37]" data-count="99">0</span>
+          </div>
+          <div class="stat-bar"><div class="stat-fill" data-width="99"></div></div>
+        </div>
+        <div class="reveal reveal-delay-3">
+          <div class="flex justify-between items-baseline mb-1">
+            <span class="font-display text-xl text-white/90">VALOR</span>
+            <span class="font-display text-3xl text-[#d4af37]" data-count="99">0</span>
+          </div>
+          <div class="stat-bar"><div class="stat-fill" data-width="99"></div></div>
+        </div>
+        <div class="reveal reveal-delay-4">
+          <div class="flex justify-between items-baseline mb-1">
+            <span class="font-display text-xl text-[#d4af37]">DEPENDENCIA DE DIOS</span>
+            <span class="font-display text-3xl text-[#d4af37]" data-count="100">0</span>
+          </div>
+          <div class="stat-bar"><div class="stat-fill" data-width="100" style="background:linear-gradient(90deg,#d4af37,#fff5c0)"></div></div>
+        </div>
+      </div>
+
+      <div class="text-center max-w-3xl mx-auto reveal">
+        <div class="golden-line"></div>
+        <p class="font-body text-xl md:text-2xl text-white/90 leading-relaxed italic">
+          "La mayor fortaleza de César no es su propia fuerza.
+          <br>Es la <span class="text-[#d4af37]">obra de Dios</span> en medio de su vida."
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 3: LÍNEA DE TIEMPO -->
+  <section id="s3" class="relative flex items-center justify-center bg-gradient-to-b from-[#05080f] to-[#0a1628] py-20">
+    <div class="max-w-6xl mx-auto px-6 w-full">
+      <div class="text-center mb-16 reveal">
+        <div class="text-[#d4af37] font-display text-sm tracking-[.4em] mb-4">CAPÍTULO III</div>
+        <h2 class="font-display text-5xl md:text-7xl text-white">EL PARTIDO QUE DIOS<br><span class="text-[#d4af37]">ESTÁ ESCRIBIENDO</span></h2>
+      </div>
+
+      <div class="relative" id="timeline">
+        <div class="timeline-line hidden md:block"></div>
+        <div class="space-y-8" id="timelineContainer"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 4: TIEMPO EXTRA -->
+  <section id="s4" class="relative flex items-center justify-center bg-gradient-to-b from-[#0a1628] to-[#05080f]">
+    <div class="absolute inset-0 opacity-30" style="background:radial-gradient(circle at 70% 30%,#d4af37 0%,transparent 40%)"></div>
+    <div class="relative z-10 max-w-4xl mx-auto px-6 py-20">
+      <div class="text-center mb-12 reveal">
+        <div class="text-[#d4af37] font-display text-sm tracking-[.4em] mb-4">TIEMPO EXTRA</div>
+        <h2 class="font-display text-5xl md:text-7xl text-white">LO QUE NADIE<br><span class="text-[#d4af37]">VE EN LA CANCHA</span></h2>
+      </div>
+
+      <div class="space-y-8">
+        <p class="font-body text-xl md:text-2xl text-white/90 leading-relaxed reveal">
+          Hay personas que sostienen estructuras.
+        </p>
+        <p class="font-body text-xl md:text-2xl text-white/90 leading-relaxed reveal reveal-delay-1">
+          Y hay personas que <span class="text-[#d4af37] font-semibold">sostienen personas</span>.
+        </p>
+        <p class="font-body text-xl md:text-2xl text-white/90 leading-relaxed reveal reveal-delay-2">
+          Muchas veces sin darse cuenta.
+        </p>
+
+        <div class="golden-line reveal"></div>
+
+        <p class="font-body text-lg md:text-xl text-white/80 leading-relaxed reveal">
+          César ha sido un apoyo para muchas personas. Un pilar silencioso. De esos que no hacen ruido, pero que cuando faltan, todo se tambalea.
+        </p>
+        <p class="font-body text-lg md:text-xl text-white/80 leading-relaxed reveal reveal-delay-1">
+          Probablemente no sabe cuánto ha impactado a quienes lo rodean. No lo sabe porque no lo hace buscando reconocimiento. Lo hace porque así es él.
+        </p>
+        <p class="font-body text-lg md:text-xl text-white/80 leading-relaxed reveal reveal-delay-2">
+          Su vida no es un trofeo. Su vida es <span class="text-[#d4af37]">un reflejo</span>. Un reflejo de la obra de Dios en alguien que decidió no rendirse.
+        </p>
+        <p class="font-body text-lg md:text-xl text-white/80 leading-relaxed reveal reveal-delay-3">
+          Y eso, César, es lo que te hace diferente. No los goles. No los títulos. Sino la manera en que <span class="text-[#d4af37]">has dejado que Dios juegue a través de ti</span>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 5: MVP -->
+  <section id="s5" class="relative flex items-center justify-center bg-locker">
+    <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-black/90"></div>
+    <div class="relative z-10 max-w-4xl mx-auto px-6 py-20 text-center">
+      <div class="text-center mb-12 reveal">
+        <div class="text-[#d4af37] font-display text-sm tracking-[.4em] mb-4">VESTIDOR · RECONOCIMIENTO</div>
+      </div>
+
+      <div class="jersey-container mb-8 reveal reveal-delay-1">
+        <svg class="jersey-svg" viewBox="0 0 300 360" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="jerseyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#f0d77a"/>
+              <stop offset="50%" stop-color="#d4af37"/>
+              <stop offset="100%" stop-color="#a68420"/>
+            </linearGradient>
+            <linearGradient id="shadowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#0a1628" stop-opacity=".3"/>
+              <stop offset="100%" stop-color="#0a1628" stop-opacity=".7"/>
+            </linearGradient>
+          </defs>
+          <!-- Hanger -->
+          <path d="M150 20 L150 40" stroke="#888" stroke-width="3"/>
+          <path d="M130 40 Q150 30 170 40" stroke="#888" stroke-width="3" fill="none"/>
+          <!-- Jersey body -->
+          <path d="M90 70 L60 100 L80 110 L80 340 L220 340 L220 110 L240 100 L210 70 L180 80 Q150 90 120 80 Z" fill="url(#jerseyGrad)" stroke="#8a6d1a" stroke-width="2"/>
+          <!-- Collar -->
+          <path d="M120 70 Q150 85 180 70 L175 85 Q150 95 125 85 Z" fill="#0a1628"/>
+          <!-- Sleeves shadow -->
+          <path d="M90 70 L60 100 L80 110 L90 100 Z" fill="url(#shadowGrad)"/>
+          <path d="M210 70 L240 100 L220 110 L210 100 Z" fill="url(#shadowGrad)"/>
+          <!-- Number -->
+          <text x="150" y="220" font-family="Bebas Neue, sans-serif" font-size="110" fill="#0a1628" text-anchor="middle" font-weight="bold">10</text>
+          <!-- Name -->
+          <text x="150" y="280" font-family="Bebas Neue, sans-serif" font-size="32" fill="#0a1628" text-anchor="middle" letter-spacing="4">CÉSAR</text>
+          <!-- MVP badge -->
+          <rect x="110" y="300" width="80" height="28" fill="#0a1628" rx="2"/>
+          <text x="150" y="320" font-family="Bebas Neue, sans-serif" font-size="20" fill="#d4af37" text-anchor="middle" letter-spacing="3">MVP</text>
+          <!-- Shine -->
+          <path d="M100 90 L110 90 L105 330 L95 330 Z" fill="#fff" opacity=".15"/>
+        </svg>
+      </div>
+
+      <div class="reveal reveal-delay-2">
+        <h3 class="font-display text-6xl md:text-8xl text-[#d4af37] mb-6">MVP</h3>
+        <div class="golden-line max-w-xs mx-auto"></div>
+        <p class="font-body text-lg md:text-xl text-white/90 leading-relaxed max-w-2xl mx-auto mt-6 reveal reveal-delay-3">
+          No porque seas perfecto.
+          <br>Sino porque has permitido que <span class="text-[#d4af37] font-semibold">Cristo obre</span> en medio de tus debilidades.
+        </p>
+      </div>
+
+      <div class="mt-12 reveal reveal-delay-4">
+        <button class="btn-gold" onclick="scrollToSection('penalty')">
+          JUGAR TIEMPO EXTRA · PENALES →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 6: MENSAJE FINAL (BLOQUEADA INICIALMENTE) -->
+  <section id="s6" class="relative flex items-center justify-center bg-gradient-to-b from-[#05080f] via-[#0a1628] to-[#05080f] py-20 section-locked">
+    <div class="lock-message" id="lockMessage">
+      <div class="lock-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h3 class="font-display text-4xl md:text-5xl text-white mb-4">SECCIÓN BLOQUEADA</h3>
+      <p class="font-body text-xl text-white/70 max-w-md">
+        Completa el reto de penales para desbloquear el mensaje final
+      </p>
+    </div>
+    
+    <div class="max-w-4xl mx-auto px-6 w-full" id="s6Content" style="display:none">
+      <div class="text-center mb-12 reveal">
+        <div class="text-[#d4af37] font-display text-sm tracking-[.4em] mb-4">MENSAJE FINAL</div>
+        <h2 class="font-display text-5xl md:text-7xl text-white">DESDE EL<br><span class="text-[#d4af37]">CORAZÓN</span></h2>
+      </div>
+
+      <div class="space-y-6 font-body text-lg md:text-xl text-white/90 leading-relaxed">
+        <p class="reveal">Admiro profundamente la manera en que Dios ha trabajado en tu vida y cómo tú te has dejado moldear por Él.</p>
+        <p class="reveal reveal-delay-1">He visto tu fortaleza muchas veces, pero también he visto algo aún más grande: que esa fuerza no viene de ti, sino de <span class="text-[#d4af37]">Cristo obrando a través de tu vida</span>.</p>
+        <p class="reveal reveal-delay-2">En medio de tu proceso has impactado a muchas personas, más de las que probablemente imaginas. Has sido apoyo, ejemplo y compañía para muchos, aun cuando quizá no te das cuenta.</p>
+        <p class="reveal reveal-delay-3">Espero que en este nuevo año de vida Dios siga moldeándote, guiándote y usándote grandemente.</p>
+        <p class="reveal reveal-delay-4">Recuerda que no tienes que ser perfecto. Solo necesitas seguir dependiendo de Cristo y permitir que Él se perfeccione en medio de cada una de tus debilidades.</p>
+        <p class="reveal reveal-delay-4">Y recuerda también que tienes <span class="text-[#d4af37] font-semibold">familia en Cristo</span> que te ama y que siempre estará para ti.</p>
+      </div>
+
+      <div class="golden-line my-16 reveal"></div>
+
+      <div class="verse-card reveal reveal-delay-1">
+        <div class="text-[#d4af37] font-display text-sm tracking-[.3em] mb-4">LAMENTACIONES 3:22-25</div>
+        <p class="font-body text-lg text-white/90 leading-relaxed italic mb-4">
+          "Por la misericordia de Jehová no hemos sido consumidos, porque nunca decayeron sus misericordias.
+        </p>
+        <p class="font-body text-lg text-white/90 leading-relaxed italic mb-4">
+          Nuevas son cada mañana; grande es tu fidelidad.
+        </p>
+        <p class="font-body text-lg text-white/90 leading-relaxed italic mb-4">
+          Mi porción es Jehová, dijo mi alma; por tanto, en él esperaré.
+        </p>
+        <p class="font-body text-lg text-white/90 leading-relaxed italic">
+          Bueno es Jehová a los que en él esperan, al alma que le busca."</p>
+      </div>
+
+      <div class="text-center mt-16 reveal reveal-delay-2">
+        <button class="btn-gold" onclick="scrollToSection('s7')">
+          CONTINUAR →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 7: DESPEDIDA -->
+  <section id="s7" class="relative flex items-center justify-center bg-stadium">
+    <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 to-black/95"></div>
+    <div class="stadium-lights" id="lightsOff"></div>
+    <div class="relative z-10 max-w-4xl mx-auto px-6 text-center">
+      <div id="farewellContainer">
+        <p id="farewell1" class="font-display text-4xl md:text-6xl text-white mb-8 opacity-0 transition-opacity duration-[2000ms]">
+          Gracias por jugar este partido con nosotros.
+        </p>
+        <p id="farewell2" class="font-display text-6xl md:text-8xl text-[#d4af37] mb-8 opacity-0 transition-opacity duration-[2000ms]">
+          Feliz cumpleaños, César.
+        </p>
+        <p id="farewell3" class="font-body text-xl md:text-2xl text-white/90 leading-relaxed max-w-2xl mx-auto opacity-0 transition-opacity duration-[2000ms]">
+          Que Dios siga escribiendo una historia aún más grande<br>de la que has vivido hasta hoy.
+        </p>
+        <div id="farewellEnd" class="mt-16 opacity-0 transition-opacity duration-[2000ms]">
+          <div class="text-white/40 font-display text-sm tracking-[.4em]">FIN</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN MINIJUEGO PENALES -->
+  <section id="penalty" class="relative flex items-center justify-center bg-gradient-to-b from-[#05080f] via-[#0a1628] to-[#05080f] py-20">
+    <div class="max-w-5xl mx-auto px-6 w-full">
+      <div class="text-center mb-8 reveal">
+        <div class="text-[#d4af37] font-display text-sm tracking-[.4em] mb-4">TIEMPO EXTRA · PENALES</div>
+        <h2 class="font-display text-5xl md:text-7xl text-white mb-4">DEFINE EL PARTIDO</h2>
+        <p class="font-body text-white/70 text-lg">Anota <span class="text-[#d4af37]">5 goles</span> para desbloquear el mensaje final</p>
+        <div class="flex justify-center gap-2 mt-4" id="goalIndicators">
+          <div class="w-8 h-8 rounded-full border-2 border-[#d4af37]/30 flex items-center justify-center font-display text-[#d4af37]">1</div>
+          <div class="w-8 h-8 rounded-full border-2 border-[#d4af37]/30 flex items-center justify-center font-display text-[#d4af37]">2</div>
+          <div class="w-8 h-8 rounded-full border-2 border-[#d4af37]/30 flex items-center justify-center font-display text-[#d4af37]">3</div>
+          <div class="w-8 h-8 rounded-full border-2 border-[#d4af37]/30 flex items-center justify-center font-display text-[#d4af37]">4</div>
+          <div class="w-8 h-8 rounded-full border-2 border-[#d4af37]/30 flex items-center justify-center font-display text-[#d4af37]">5</div>
+        </div>
+      </div>
+
+      <div class="flex justify-center reveal reveal-delay-1">
+        <canvas id="penaltyCanvas" width="800" height="500"></canvas>
+      </div>
+
+      <div class="text-center mt-6 reveal reveal-delay-2">
+        <p class="font-body text-white/70 mb-4" id="penaltyStatus">Haz clic en la portería para disparar</p>
+        <button class="btn-gold" onclick="resetPenalty()">REINICIAR RONDA</button>
+      </div>
+
+      <div class="mt-12 reveal reveal-delay-3">
+        <div id="hiddenMessage" class="hidden-msg max-w-2xl mx-auto text-center">
+          <div class="font-display text-3xl mb-4">⚽ GOL DECISIVO ⚽</div>
+          <p class="font-body text-lg text-[#0a1628] leading-relaxed">
+            Tu vida ha sido una bendición para muchas más personas de las que imaginas.
+          </p>
+        </div>
+      </div>
+
+      <div class="text-center mt-12 reveal reveal-delay-4">
+        <button class="btn-gold" id="btnGoToFinal" onclick="scrollToSection('s6')" disabled>
+          VER MENSAJE FINAL →
+        </button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="fade-overlay" id="fadeOverlay"></div>
+
+<!-- UNLOCK OVERLAY -->
+<div class="unlock-overlay" id="unlockOverlay">
+  <div class="unlock-content">
+    <div class="text-[#d4af37] font-display text-6xl md:text-8xl mb-6">⚽ ¡CLASIFICASTE A LA FINAL! ⚽</div>
+    <div class="golden-line max-w-xs mx-auto"></div>
+    <p class="font-body text-xl text-white/90 mt-6">Preparando tu mensaje personal...</p>
+  </div>
+</div>
+
+<script>
+// ============ PARTICLES ============
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+resizeCanvas();
+window.addEventListener('resize',resizeCanvas);
+
+function createParticles(){
+  particles=[];
+  const count = Math.min(60,Math.floor(window.innerWidth/25));
+  for(let i=0;i<count;i++){
+    particles.push({
+      x:Math.random()*canvas.width,
+      y:Math.random()*canvas.height,
+      r:Math.random()*1.5+.5,
+      vx:(Math.random()-.5)*.2,
+      vy:(Math.random()-.5)*.2,
+      alpha:Math.random()*.5+.2
+    });
+  }
+}
+createParticles();
+
+function animateParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;
+    if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(212,175,55,${p.alpha})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ============ STADIUM LIGHTS ============
+function createLights(containerId,count){
+  const container=document.getElementById(containerId);
+  if(!container)return;
+  for(let i=0;i<count;i++){
+    const beam=document.createElement('div');
+    beam.className='light-beam';
+    beam.style.left=`${(i+1)*(100/(count+1))}%`;
+    beam.style.animationDelay=`${i*.3}s`;
+    container.appendChild(beam);
+  }
+}
+createLights('stadiumLights',8);
+createLights('lightsOff',8);
+
+// ============ NAVIGATION DOTS ============
+const sections=['s1','s2','s3','s4','s5','penalty','s6','s7'];
+const navDots=document.getElementById('navDots');
+sections.forEach((id,i)=>{
+  const dot=document.createElement('div');
+  dot.className='nav-dot'+(i===0?' active':'');
+  if(id==='s6')dot.classList.add('locked');
+  dot.onclick=()=>{
+    if(id==='s6'&&!sectionUnlocked)return;
+    scrollToSection(id);
+  };
+  dot.title=id==='penalty'?'Penales':id==='s6'?'Mensaje Final (bloqueado)':`Sección ${i+1}`;
+  navDots.appendChild(dot);
+});
+
+let sectionUnlocked = false;
+
+function scrollToSection(id){
+  if(id==='s6'&&!sectionUnlocked){
+    alert('Completa el reto de penales para desbloquear esta sección');
+    return;
+  }
+  const el=document.getElementById(id);
+  if(el)el.scrollIntoView({behavior:'smooth'});
+}
+
+// ============ INTERSECTION OBSERVER ============
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('visible');
+      // Stats animation
+      if(entry.target.querySelector('[data-count]')){
+        animateStats(entry.target);
+      }
+    }
+  });
+},{threshold:.2});
+
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// ============ STATS ANIMATION ============
+function animateStats(container){
+  container.querySelectorAll('[data-count]').forEach(el=>{
+    const target=parseInt(el.dataset.count);
+    let current=0;
+    const duration=2000;
+    const start=performance.now();
+    function update(now){
+      const elapsed=now-start;
+      const progress=Math.min(elapsed/duration,1);
+      const eased=1-Math.pow(1-progress,3);
+      current=Math.floor(eased*target);
+      el.textContent=current;
+      if(progress<1)requestAnimationFrame(update);
+      else el.textContent=target;
+    }
+    requestAnimationFrame(update);
+  });
+  container.querySelectorAll('.stat-fill').forEach(el=>{
+    setTimeout(()=>{el.style.width=el.dataset.width+'%'},100);
+  });
+}
+
+// ============ TIMELINE ============
+const timelineData=[
+  {title:'RESTAURACIÓN',text:'Dios no desperdicia ninguna caída. Cada herida que sanó en César fue una cicatriz que hoy sostiene a otros.',icon:'✦'},
+  {title:'CRECIMIENTO',text:'No creció por ser el mejor. Creció porque permitió que Dios lo formara en lo secreto, cuando nadie lo veía.',icon:'✦'},
+  {title:'SERVICIO',text:'Servir no fue su obligación, fue su respuesta. Cada acto de servicio fue una forma de decir "gracias, Dios".',icon:'✦'},
+  {title:'ADORACIÓN',text:'Su adoración no es perfecta, pero es sincera. Y Dios no busca perfección, busca un corazón dispuesto.',icon:'✦'},
+  {title:'PERSEVERANCIA',text:'Cuando otros se rindieron, César siguió. No por terquedad, sino por fe. Y eso marca la diferencia.',icon:'✦'},
+  {title:'FIDELIDAD',text:'Fiel en lo poco, fiel en lo mucho. Dios confía en él porque él confía en Dios. Esa es la verdadera victoria.',icon:'✦'}
+];
+
+const timelineContainer=document.getElementById('timelineContainer');
+timelineData.forEach((item,i)=>{
+  const isEven=i%2===0;
+  const div=document.createElement('div');
+  div.className=`grid md:grid-cols-2 gap-4 md:gap-12 items-center mb-8 reveal`;
+  div.innerHTML=`
+    <div class="${isEven?'md:text-right md:pr-8':'md:order-2 md:pl-8'}">
+      <div class="timeline-card">
+        <div class="text-[#d4af37] font-display text-xs tracking-[.3em] mb-2">ETAPA ${i+1}</div>
+        <h3 class="font-display text-3xl md:text-4xl text-white mb-3">${item.title}</h3>
+        <p class="font-body text-white/80 leading-relaxed">${item.text}</p>
+      </div>
+    </div>
+    <div class="hidden md:flex ${isEven?'justify-end':'justify-start'} items-center">
+      <div class="timeline-node" data-index="${i}">
+        <div class="absolute ${isEven?'right-6':'left-6'} top-1/2 -translate-y-1/2 text-[#d4af37] font-display text-xl">${item.icon}</div>
+      </div>
+    </div>
+  `;
+  timelineContainer.appendChild(div);
+  observer.observe(div);
+});
+
+// ============ PENALTY GAME (CORREGIDO) ============
+const pCanvas=document.getElementById('penaltyCanvas');
+const pCtx=pCanvas.getContext('2d');
+let goals=0;
+let ballPos={x:400,y:420};
+let ballTarget=null;
+let ballMoving=false;
+let ballAnimationId=null;
+let goalkeeper={x:400,y:200,targetX:400};
+let message='';
+let messageTimer=0;
+let animFrame;
+let canShoot=true;
+
+const GOAL={x:200,y:100,w:400,h:180};
+const GOALPOST_COLOR='#e5e7eb';
+
+function drawField(){
+  // Grass
+  pCtx.fillStyle='#1a4a2a';
+  pCtx.fillRect(0,300,800,200);
+  // Grass stripes
+  for(let i=0;i<8;i++){
+    pCtx.fillStyle=i%2===0?'#1f5532':'#1a4a2a';
+    pCtx.fillRect(0,300+i*25,800,25);
+  }
+  // Penalty spot
+  pCtx.fillStyle='#fff';
+  pCtx.beginPath();
+  pCtx.arc(400,420,4,0,Math.PI*2);
+  pCtx.fill();
+  // Penalty arc
+  pCtx.strokeStyle='rgba(255,255,255,.3)';
+  pCtx.lineWidth=2;
+  pCtx.beginPath();
+  pCtx.arc(400,420,80,Math.PI+.3,-.3);
+  pCtx.stroke();
+}
+
+function drawGoal(){
+  // Net
+  pCtx.fillStyle='rgba(255,255,255,.08)';
+  pCtx.fillRect(GOAL.x,GOAL.y,GOAL.w,GOAL.h);
+  // Net pattern
+  pCtx.strokeStyle='rgba(255,255,255,.15)';
+  pCtx.lineWidth=1;
+  for(let i=0;i<GOAL.w;i+=20){
+    pCtx.beginPath();pCtx.moveTo(GOAL.x+i,GOAL.y);pCtx.lineTo(GOAL.x+i,GOAL.y+GOAL.h);pCtx.stroke();
+  }
+  for(let i=0;i<GOAL.h;i+=20){
+    pCtx.beginPath();pCtx.moveTo(GOAL.x,GOAL.y+i);pCtx.lineTo(GOAL.x+GOAL.w,GOAL.y+i);pCtx.stroke();
+  }
+  // Posts
+  pCtx.fillStyle=GOALPOST_COLOR;
+  pCtx.fillRect(GOAL.x-6,GOAL.y-6,8,GOAL.h+12);
+  pCtx.fillRect(GOAL.x+GOAL.w-2,GOAL.y-6,8,GOAL.h+12);
+  pCtx.fillRect(GOAL.x-6,GOAL.y-8,GOAL.w+12,6);
+}
+
+function drawGoalkeeper(){
+  // Body
+  pCtx.fillStyle='#d4af37';
+  pCtx.fillRect(goalkeeper.x-25,goalkeeper.y-30,50,60);
+  // Head
+  pCtx.fillStyle='#f5d7a8';
+  pCtx.beginPath();
+  pCtx.arc(goalkeeper.x,goalkeeper.y-45,15,0,Math.PI*2);
+  pCtx.fill();
+  // Arms
+  pCtx.strokeStyle='#d4af37';
+  pCtx.lineWidth=8;
+  pCtx.lineCap='round';
+  pCtx.beginPath();
+  pCtx.moveTo(goalkeeper.x-25,goalkeeper.y-20);
+  pCtx.lineTo(goalkeeper.x-50,goalkeeper.y-10);
+  pCtx.stroke();
+  pCtx.beginPath();
+  pCtx.moveTo(goalkeeper.x+25,goalkeeper.y-20);
+  pCtx.lineTo(goalkeeper.x+50,goalkeeper.y-10);
+  pCtx.stroke();
+  // Gloves
+  pCtx.fillStyle='#fff';
+  pCtx.beginPath();pCtx.arc(goalkeeper.x-50,goalkeeper.y-10,8,0,Math.PI*2);pCtx.fill();
+  pCtx.beginPath();pCtx.arc(goalkeeper.x+50,goalkeeper.y-10,8,0,Math.PI*2);pCtx.fill();
+}
+
+function drawBall(){
+  pCtx.fillStyle='#fff';
+  pCtx.beginPath();
+  pCtx.arc(ballPos.x,ballPos.y,12,0,Math.PI*2);
+  pCtx.fill();
+  // Pattern
+  pCtx.fillStyle='#0a1628';
+  pCtx.beginPath();
+  pCtx.arc(ballPos.x-3,ballPos.y-3,4,0,Math.PI*2);
+  pCtx.arc(ballPos.x+4,ballPos.y+2,3,0,Math.PI*2);
+  pCtx.fill();
+  // Shadow
+  pCtx.fillStyle='rgba(0,0,0,.3)';
+  pCtx.beginPath();
+  pCtx.ellipse(ballPos.x,ballPos.y+15,10,3,0,0,Math.PI*2);
+  pCtx.fill();
+}
+
+function drawMessage(){
+  if(messageTimer>0){
+    pCtx.fillStyle='rgba(0,0,0,.7)';
+    pCtx.fillRect(0,200,800,100);
+    pCtx.fillStyle=goals>=5?'#d4af37':'#fff';
+    pCtx.font='bold 48px Bebas Neue, sans-serif';
+    pCtx.textAlign='center';
+    pCtx.fillText(message,400,260);
+    messageTimer--;
+  }
+}
+
+function updateGoalkeeper(){
+  // Random movement
+  if(Math.random()<.03){
+    goalkeeper.targetX=GOAL.x+50+Math.random()*(GOAL.w-100);
+  }
+  goalkeeper.x+=(goalkeeper.targetX-goalkeeper.x)*.08;
+  goalkeeper.x=Math.max(GOAL.x+30,Math.min(GOAL.x+GOAL.w-30,goalkeeper.x));
+}
+
+function resetBallState(){
+  ballPos={x:400,y:420};
+  ballTarget=null;
+  ballMoving=false;
+  canShoot=true;
+}
+
+function gameLoop(){
+  pCtx.clearRect(0,0,800,500);
+  drawField();
+  drawGoal();
+  updateGoalkeeper();
+  drawGoalkeeper();
+  
+  if(ballMoving&&ballTarget){
+    const dx=ballTarget.x-ballPos.x;
+    const dy=ballTarget.y-ballPos.y;
+    const dist=Math.sqrt(dx*dx+dy*dy);
+    
+    if(dist<8){
+      // Ball reached target
+      ballMoving=false;
+      canShoot=false;
+      
+      // Check goal
+      const inGoal=ballTarget.x>GOAL.x+10&&ballTarget.x<GOAL.x+GOAL.w-10&&
+                    ballTarget.y>GOAL.y+10&&ballTarget.y<GOAL.y+GOAL.h-10;
+      const saved=Math.abs(goalkeeper.x-ballTarget.x)<50&&ballTarget.y>GOAL.y+20;
+      
+      if(inGoal&&!saved){
+        goals++;
+        message='¡GOOOL!';
+        messageTimer=60;
+        updateGoalIndicators();
+        
+        if(goals>=5){
+          setTimeout(()=>{
+            document.getElementById('hiddenMessage').classList.add('show');
+            unlockFinalMessage();
+          },1000);
+        }
+      }else{
+        message=saved?'¡ATAJADA!':'¡FUERA!';
+        messageTimer=60;
+      }
+      
+      // Reset after delay
+      setTimeout(()=>{
+        resetBallState();
+      },1000);
+    }else{
+      // Animate ball movement
+      ballPos.x+=dx*.08;
+      ballPos.y+=dy*.08;
+      
+      // Scale ball to simulate depth
+      const progress=1-(ballPos.y-100)/320;
+      const size=12*(1-progress*.5);
+      pCtx.fillStyle='#fff';
+      pCtx.beginPath();
+      pCtx.arc(ballPos.x,ballPos.y,size,0,Math.PI*2);
+      pCtx.fill();
+    }
+  }else{
+    drawBall();
+  }
+  
+  drawMessage();
+  
+  // Score
+  pCtx.fillStyle='#d4af37';
+  pCtx.font='bold 24px Bebas Neue, sans-serif';
+  pCtx.textAlign='left';
+  pCtx.fillText(`GOLES: ${goals}/5`,20,40);
+  
+  animFrame=requestAnimationFrame(gameLoop);
+}
+
+function updateGoalIndicators(){
+  const indicators=document.querySelectorAll('#goalIndicators > div');
+  indicators.forEach((ind,i)=>{
+    if(i<goals){
+      ind.style.background='#d4af37';
+      ind.style.color='#0a1628';
+      ind.innerHTML='✓';
+    }
+  });
+}
+
+function handlePenaltyClick(x,y){
+  if(!canShoot||ballMoving||goals>=5)return;
+  
+  // Only allow clicks in upper half (goal area)
+  if(y<300){
+    ballTarget={x,y};
+    ballMoving=true;
+    canShoot=false;
+  }
+}
+
+pCanvas.addEventListener('click',(e)=>{
+  const rect=pCanvas.getBoundingClientRect();
+  const scaleX=800/rect.width;
+  const scaleY=500/rect.height;
+  const x=(e.clientX-rect.left)*scaleX;
+  const y=(e.clientY-rect.top)*scaleY;
+  handlePenaltyClick(x,y);
+});
+
+pCanvas.addEventListener('touchstart',(e)=>{
+  e.preventDefault();
+  const rect=pCanvas.getBoundingClientRect();
+  const touch=e.touches[0];
+  const scaleX=800/rect.width;
+  const scaleY=500/rect.height;
+  const x=(touch.clientX-rect.left)*scaleX;
+  const y=(touch.clientY-rect.top)*scaleY;
+  handlePenaltyClick(x,y);
+},{passive:false});
+
+function resetPenalty(){
+  goals=0;
+  resetBallState();
+  message='';
+  messageTimer=0;
+  document.getElementById('hiddenMessage').classList.remove('show');
+  document.querySelectorAll('#goalIndicators > div').forEach((ind,i)=>{
+    ind.style.background='transparent';
+    ind.style.color='#d4af37';
+    ind.innerHTML=i+1;
+  });
+  document.getElementById('penaltyStatus').textContent='Haz clic en la portería para disparar';
+  document.getElementById('btnGoToFinal').disabled=true;
+}
+
+gameLoop();
+
+// ============ UNLOCK FINAL MESSAGE ============
+function unlockFinalMessage(){
+  const overlay=document.getElementById('unlockOverlay');
+  
+  // Show overlay
+  overlay.classList.add('active');
+  
+  setTimeout(()=>{
+    // Hide overlay
+    overlay.classList.remove('active');
+    
+    // Unlock section
+    sectionUnlocked=true;
+    const s6=document.getElementById('s6');
+    s6.classList.remove('section-locked');
+    document.getElementById('lockMessage').style.display='none';
+    document.getElementById('s6Content').style.display='block';
+    
+    // Update nav dot
+    const navDot=document.querySelectorAll('.nav-dot')[6];
+    navDot.classList.remove('locked');
+    navDot.title='Mensaje Final';
+    
+    // Enable button
+    document.getElementById('btnGoToFinal').disabled=false;
+    
+    // Re-observe reveals in s6
+    document.querySelectorAll('#s6 .reveal').forEach(el=>observer.observe(el));
+    
+    // Scroll to s6
+    setTimeout(()=>{
+      scrollToSection('s6');
+    },500);
+  },3000);
+}
+
+// ============ FAREWELL ANIMATION ============
+const farewellObserver=new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      setTimeout(()=>document.getElementById('farewell1').style.opacity='1',500);
+      setTimeout(()=>document.getElementById('farewell2').style.opacity='1',3500);
+      setTimeout(()=>document.getElementById('farewell3').style.opacity='1',7000);
+      setTimeout(()=>document.getElementById('farewellEnd').style.opacity='1',11000);
+      // Fade out lights
+      setTimeout(()=>{
+        document.querySelectorAll('#lightsOff .light-beam').forEach(b=>{
+          b.style.animation='lightOff 4s ease-in forwards';
+        });
+      },12000);
+      farewellObserver.disconnect();
+    }
+  });
+},{threshold:.5});
+farewellObserver.observe(document.getElementById('s7'));
+
+// Add light off animation
+const style=document.createElement('style');
+style.textContent=`@keyframes lightOff{0%{opacity:.7}100%{opacity:0}}`;
+document.head.appendChild(style);
+
+// ============ SCROLL TRACKING ============
+const scroller=document.getElementById('scroller');
+scroller.addEventListener('scroll',()=>{
+  const scrollTop=scroller.scrollTop;
+  const sectionHeight=window.innerHeight;
+  const currentIndex=Math.round(scrollTop/sectionHeight);
+  document.querySelectorAll('.nav-dot').forEach((dot,i)=>{
+    dot.classList.toggle('active',i===currentIndex);
+  });
+});
+
+// ============ INITIAL LOAD ============
+window.addEventListener('load',()=>{
+  document.querySelectorAll('#s1 .reveal').forEach(el=>{
+    setTimeout(()=>el.classList.add('visible'),300);
+  });
+});
+</script>
+</body>
+</html>
+
